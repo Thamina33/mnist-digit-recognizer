@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digit Reader — MNIST CNN Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="page">
+
+  <header class="hero">
+    <p class="eyebrow">MNIST · CONVOLUTIONAL NETWORK · 99.3% TEST ACCURACY</p>
+    <h1>Draw a number.<br>A small neural net reads it back.</h1>
+    <p class="hero-note">
+      Trained on 60,000 handwritten digits. It never sees your drawing —
+      only the 28×28 pixel grid in the middle, exactly as rendered below.
+    </p>
+  </header>
+
+  <main class="demo">
+
+    <!-- Column 1: input -->
+    <section class="panel panel-input" aria-label="Draw or upload a digit">
+      <div class="panel-label">01 — draw or upload</div>
+      <div class="canvas-wrap">
+        <canvas id="drawCanvas" width="280" height="280" aria-label="Drawing canvas"></canvas>
+        <div class="canvas-rule canvas-rule-h"></div>
+        <div class="canvas-rule canvas-rule-v"></div>
+      </div>
+      <div class="input-controls">
+        <button id="clearBtn" class="btn btn-ghost" type="button">Clear</button>
+        <label class="btn btn-ghost" for="fileInput">
+          Upload image
+          <input id="fileInput" type="file" accept="image/*" hidden>
+        </label>
+      </div>
+      <button id="predictBtn" class="btn btn-primary" type="button">Read digit</button>
+    </section>
+
+    <!-- Column 2: signature mosaic -->
+    <section class="panel panel-mosaic" aria-label="What the model sees">
+      <div class="panel-label">02 — what the model sees</div>
+      <div class="mosaic-frame">
+        <div id="mosaic" class="mosaic"></div>
+      </div>
+      <p class="mosaic-caption">28 × 28 pixels, centered on mass — the actual model input.</p>
+    </section>
+
+    <!-- Column 3: readout -->
+    <section class="panel panel-readout" aria-label="Prediction results">
+      <div class="panel-label">03 — readout</div>
+
+      <div id="readoutEmpty" class="readout-empty">
+        <p>No mark yet.<br>Draw a digit and press <strong>Read digit</strong>.</p>
+      </div>
+
+      <div id="readoutResult" class="readout-result" hidden>
+        <div class="predicted-mark">
+          <svg id="circleMark" class="circle-mark" viewBox="0 0 120 120" aria-hidden="true">
+            <ellipse cx="60" cy="60" rx="52" ry="42" />
+          </svg>
+          <span id="predictedDigit" class="predicted-digit">?</span>
+        </div>
+        <p id="confidenceText" class="confidence-text">—</p>
+
+        <ul id="probList" class="prob-list"></ul>
+      </div>
+
+      <p id="statusMsg" class="status-msg" role="status"></p>
+    </section>
+
+  </main>
+
+  <footer class="how">
+    <h2>How it works</h2>
+    <div class="how-steps">
+      <div class="how-step">
+        <span class="how-step-label">Draw</span>
+        <p>Your stroke is captured on an HTML canvas at full resolution — no downsampling while you work.</p>
+      </div>
+      <div class="how-step">
+        <span class="how-step-label">Process</span>
+        <p>The server crops to the digit's bounding box, scales it to fit a 20×20 box, and re-centers it on its
+        center of mass — the same normalization MNIST itself uses.</p>
+      </div>
+      <div class="how-step">
+        <span class="how-step-label">Predict</span>
+        <p>A 4-layer CNN (trained from scratch in PyTorch) scores all ten digits; the highest-confidence class
+        is circled above.</p>
+      </div>
+    </div>
+    <p class="repo-note">Backend: FastAPI + PyTorch. Source in <code>/backend</code> and <code>/frontend</code>.</p>
+  </footer>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
